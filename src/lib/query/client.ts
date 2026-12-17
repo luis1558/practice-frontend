@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/lib/api/errors'
 
 const MAX_RETRIES = 2
@@ -16,6 +16,10 @@ export function makeQueryClient() {
         staleTime: 60_000,
         retry: shouldRetry,
         refetchOnWindowFocus: false,
+      },
+      // Also ship queries still in flight, so a server prefetch that is not awaited streams to the browser.
+      dehydrate: {
+        shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
       },
     },
   })
