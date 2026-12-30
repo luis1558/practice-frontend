@@ -72,6 +72,11 @@ export function SummaryView({
   const adjusted = saved !== measured
   const startedAt = session.segments[0]?.start ?? endedAt
   const target = session.targetSeconds
+  const goal = session.goal.trim()
+  const targetResult =
+    target === null
+      ? null
+      : t(measured >= target ? 'summary.goalMet' : 'summary.goalNotMet', { minutes: Math.round(target / 60) })
 
   const set = (patch: Partial<ActiveSession>) => commit({ ...session, ...patch })
   const setSaved = (seconds: number) => set({ savedSeconds: Math.min(MAX_SAVED_SECONDS, Math.max(1, seconds)) })
@@ -195,13 +200,13 @@ export function SummaryView({
             {format.dateTime(new Date(startedAt), { timeStyle: 'short' })}
           </dd>
         </div>
-        <div className="rounded-card border border-border p-3">
+        <div className={cn('rounded-card border border-border p-3', goal && 'col-span-2')}>
           <dt className="text-xs text-text-muted">{t('summary.goal')}</dt>
-          <dd className="text-sm font-semibold">
-            {target === null
-              ? t('summary.goalNone')
-              : t(measured >= target ? 'summary.goalMet' : 'summary.goalNotMet', { minutes: Math.round(target / 60) })}
-          </dd>
+          {goal ? <dd className="text-sm font-semibold wrap-anywhere">{goal}</dd> : null}
+          {targetResult ? (
+            <dd className={goal ? 'text-xs text-text-muted' : 'text-sm font-semibold'}>{targetResult}</dd>
+          ) : null}
+          {!goal && !targetResult ? <dd className="text-sm font-semibold">{t('summary.goalNone')}</dd> : null}
         </div>
       </dl>
 
