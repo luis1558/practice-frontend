@@ -214,6 +214,16 @@ describe('summary and saving', () => {
     expect(screen.queryByText('Ajustada')).toBeNull()
   })
 
+  it('shows the goal written before practicing, also without a target duration', () => {
+    renderScreen()
+    fireEvent.change(screen.getByLabelText('Objetivo de hoy'), { target: { value: '  Escalas en Sol  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar práctica' }))
+    at(60_000)
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar' }))
+    expect(screen.getByText('Escalas en Sol')).toBeTruthy()
+    expect(screen.queryByText('Sin objetivo')).toBeNull()
+  })
+
   it('warns that under one minute does not count for the streak', () => {
     renderScreen()
     finishAfter(20_000)
